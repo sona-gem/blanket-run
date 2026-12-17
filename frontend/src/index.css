@@ -1,0 +1,95 @@
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: #111827;
+  background: #f9fafb;
+}
+
+body {
+  margin: 0;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.muted {
+  color: #4b5563;
+}
+
+.picker-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 340px;
+  margin-top: 1rem;
+}
+
+.picker-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 500;
+}
+
+.picker-form input,
+.picker-form select,
+button {
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+}
+
+button {
+  cursor: pointer;
+  background: #1f2937;
+  color: #ffffff;
+  border-color: #1f2937;
+}
+
+button.secondary {
+  background: #ffffff;
+  color: #1f2937;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.badge {
+  margin-left: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.875rem;
+  background: #e5e7eb;
+  border-radius: 9999px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.tab {
+  background: #ffffff;
+  color: #374151;
+}
+
+.tab.active {
+  background: #1f2937;
+  color: #ffffff;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.25rem;
+}

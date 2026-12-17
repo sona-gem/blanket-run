@@ -1,0 +1,37 @@
+# Ownership map for Blanket Run (4-person hackathon team)
+# Shared files require small, focused PRs reviewed across owners.
+
+# Person A: claims_create, claims_cancel, txn.py, Volunteer page, concurrency_test.py
+/backend/src/blanket_run/handlers/claims_create.py @person-a
+/backend/src/blanket_run/handlers/claims_cancel.py @person-a
+/backend/src/blanket_run/txn.py @person-a
+/frontend/src/pages/Volunteer.tsx @person-a
+/scripts/concurrency_test.py @person-a
+
+# Person B: requests, runs, claims_adjust, claims_deliver, Shelter page
+/backend/src/blanket_run/handlers/requests.py @person-b
+/backend/src/blanket_run/handlers/runs.py @person-b
+/backend/src/blanket_run/handlers/claims_adjust.py @person-b
+/backend/src/blanket_run/handlers/claims_deliver.py @person-b
+/frontend/src/pages/Shelter.tsx @person-b
+
+# Person C: stock, overview, Overview, Coordinator, MapView, seed.py
+/backend/src/blanket_run/handlers/stock.py @person-c
+/backend/src/blanket_run/handlers/overview.py @person-c
+/frontend/src/pages/Overview.tsx @person-c
+/frontend/src/pages/Coordinator.tsx @person-c
+/frontend/src/pages/MapView.tsx @person-c
+/scripts/seed.py @person-c
+
+# Person D: infra, CI, invariants.py, README, docs
+/infra/ @person-d
+/.github/ @person-d
+/scripts/invariants.py @person-d
+/README.md @person-d
+/docs/ @person-d
+
+# Shared files (small PRs only)
+/backend/src/blanket_run/ddb.py @person-a @person-b @person-c @person-d
+/backend/src/blanket_run/errors.py @person-a @person-b @person-c @person-d
+/backend/src/blanket_run/validation.py @person-a @person-b @person-c @person-d
+/docs/API_CONTRACT.md @person-a @person-b @person-c @person-d

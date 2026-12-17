@@ -1,0 +1,114 @@
+import { useState, type FormEvent } from "react";
+import { clearSession, getSession, setSession, type UserSession } from "./lib/session";
+import { Coordinator } from "./pages/Coordinator";
+import { MapView } from "./pages/MapView";
+import { Overview } from "./pages/Overview";
+import { Shelter } from "./pages/Shelter";
+import { Volunteer } from "./pages/Volunteer";
+import type { Role, ScreenTab } from "./types";
+
+const ROLES: Role[] = ["Coordinator", "Volunteer", "Shelter"];
+const TABS: ScreenTab[] = ["Overview", "Volunteer", "Shelter", "Coordinator", "Map"];
+
+function defaultTabForRole(role: Role): ScreenTab {
+  if (role === "Volunteer") return "Volunteer";
+  if (role === "Shelter") return "Shelter";
+  return "Overview";
+}
+
+export function App() {
+  const [session, setSessionState] = useState<UserSession | null>(() => getSession());
+  const [nameInput, setNameInput] = useState("");
+  const [roleInput, setRoleInput] = useState<Role>("Volunteer");
+  const [activeTab, setActiveTab] = useState<ScreenTab>(() =>
+    session ? defaultTabForRole(session.role) : "Overview",
+  );
+
+  function handleRoleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = nameInput.trim();
+    if (!trimmed) return;
+    const next = setSession({ role: roleInput, name: trimmed });
+    setSessionState(next);
+    setActiveTab(defaultTabForRole(next.role));
+  }
+
+  function handleSwitchUser() {
+    clearSession();
+    setSessionState(null);
+    setNameInput("");
+  }
+
+  if (!session) {
+    return (
+      <main className="container">
+        <h1>Blanket Run</h1>
+        <p className="muted">
+          Choose a role and enter your name (stored per browser tab in sessionStorage, no login).
+        </p>
+        <form className="picker-form" onSubmit={handleRoleSubmit}>
+          <label>
+            Role
+            <select value={roleInput} onChange={(e) => setRoleInput(e.target.value as Role)}>
+              {ROLES.map((role) => (
+                <option key={role} value={role}>
+                  {role}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Name
+            <input
+              type="text"
+              placeholder="e.g. Alex"
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+              required
+            />
+          </label>
+          <button type="submit">Continue</button>
+        </form>
+      </main>
+    );
+  }
+
+  return (
+    <div className="container">
+      <header className="topbar">
+        <div>
+          <strong>Blanket Run</strong>
+          <span className="badge">
+            {session.name} · {session.role}
+          </span>
+        </div>
+        <button type="button" className="secondary" onClick={handleSwitchUser}>
+          Switch role
+        </button>
+      </header>
+
+      <nav className="tabs" aria-label="Primary">
+        {TABS.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            className={activeTab === tab ? "tab active" : "tab"}
+            onClick={() => setActiveTab(tab)}
+          >
+            {tab}
+          </button>
+        ))}
+      </nav>
+
+      <main className="panel">
+        {activeTab === "Overview" && <Overview session={session} />}
+        {activeTab === "Volunteer" && <Volunteer session={session} />}
+        {activeTab === "Shelter" && <Shelter session={session} />}
+        {activeTab === "Coordinator" && <Coordinator session={session} />}
+        {activeTab === "Map" && <MapView session={session} />}
+      </main>
+    </div>
+  );
+}
+
+export default App;

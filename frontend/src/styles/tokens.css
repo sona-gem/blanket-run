@@ -1,0 +1,27 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+  color-scheme: light;
+  font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #111827;
+  background-color: #f4f6f8;
+
+  --canvas: #f4f6f8;
+  --cold: #e3ecf3;
+  --warm: #fff1d6;
+  --surface: #ffffff;
+  --ink: #111827;
+  --muted: #4b5563;
+  --line: #cbd5e1;
+  --urgent: #b91c1c;
+  --reserved: #b45309;
+  --delivered: #15803d;
+
+  --radius-control: 4px;
+  --content-width: 680px;
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-warmth: 400ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}

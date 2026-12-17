@@ -10,6 +10,7 @@ export type ErrorCode =
   | "CLAIM_NOT_ACTIVE"
   | "CLAIM_CHANGED"
   | "CLAIM_NOT_FOUND"
+  | "REQUEST_CONFLICT"
   | "UNKNOWN_ITEM"
   | "INVALID_INPUT"
   | "RETRY_LATER"
@@ -36,7 +37,16 @@ export interface Request {
   shelterName: string;
   lat: number;
   lng: number;
-  lastChange: string | null;
+  lastChange: LastChange | null;
+  claimedOpen?: number;
+  unmet: number;
+  overAllocatedBy: number;
+}
+
+export interface LastChange {
+  from: number;
+  to: number;
+  at: string;
 }
 
 export interface Claim {
@@ -82,10 +92,40 @@ export interface ApiFailure {
 export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
 
 export interface OverviewData {
+  points: OverviewPoint[];
+  shelters: OverviewShelter[];
   stock: Stock[];
   requests: Request[];
   claims: Claim[];
   activity: Activity[];
+}
+
+export interface OverviewPoint {
+  pointId: string;
+  name: string;
+  lat: number;
+  lng: number;
+  distanceKm?: number;
+  items: Array<{ item: string; qty: number }>;
+}
+
+export interface OverviewShelter {
+  shelterId: string;
+  name: string;
+  lat: number;
+  lng: number;
+  distanceKm?: number;
+  requests: Array<{
+    item: string;
+    needed: number;
+    fulfilled: number;
+    remaining: number;
+    claimedOpen: number;
+    unmet: number;
+    overAllocatedBy: number;
+    version: number;
+    lastChange: LastChange | null;
+  }>;
 }
 
 export interface CreateClaimBody {
@@ -109,20 +149,64 @@ export interface StockDeltaBody {
 
 export interface ClaimResult {
   claim: Claim;
+  maxAdjustQty?: number;
 }
 
 export interface RequestResult {
   request: Request;
 }
 
+export interface RequestSummary {
+  shelterId: string;
+  item: string;
+  shelterName: string;
+  needed: number;
+  fulfilled: number;
+  remaining: number;
+  unmet: number;
+  overAllocatedBy: number;
+  version: number;
+  lastChange: LastChange | null;
+}
+
+export interface DeliverClaimResult {
+  claim: Claim;
+  request: RequestSummary;
+  alreadyDone?: true;
+}
+
 export interface StockResult {
   stock: Stock;
 }
 
+export interface RunClaim {
+  claimId: string;
+  pointId: string;
+  item: string;
+  shelterId: string;
+  originalQty: number;
+  qty: number;
+  requestVersion: number;
+  status: ClaimStatus;
+}
+
+export interface RunRequest {
+  shelterName: string;
+  needed: number;
+  fulfilled: number;
+  remaining: number;
+  version: number;
+  lastChange: LastChange | null;
+}
+
 export interface VolunteerRun {
-  claim: Claim;
+  claim: RunClaim;
+  request: RunRequest;
   changed: boolean;
-  lastChange: string | null;
+  lastChange: LastChange | null;
+  unmet: number;
+  overAllocatedBy: number;
+  maxAdjustQty: number;
 }
 
 export interface RunsData {

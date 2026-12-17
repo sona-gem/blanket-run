@@ -1,4 +1,9 @@
-import type { AdjustClaimBody, ClaimResult, CreateClaimBody } from "../types";
+import type {
+  AdjustClaimBody,
+  ClaimResult,
+  CreateClaimBody,
+  DeliverClaimResult,
+} from "../types";
 import { apiFetch } from "./http";
 
 export function createClaim(body: CreateClaimBody): Promise<ClaimResult> {
@@ -15,8 +20,8 @@ export function adjustClaim(claimId: string, body: AdjustClaimBody): Promise<Cla
   });
 }
 
-export function deliverClaim(claimId: string): Promise<ClaimResult> {
-  return apiFetch<ClaimResult>(`/claims/${encodeURIComponent(claimId)}/deliver`, {
+export function deliverClaim(claimId: string): Promise<DeliverClaimResult> {
+  return apiFetch<DeliverClaimResult>(`/claims/${encodeURIComponent(claimId)}/deliver`, {
     method: "POST",
     body: JSON.stringify({}),
   });

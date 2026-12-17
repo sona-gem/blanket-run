@@ -50,6 +50,12 @@ to Segoe UI, system UI and sans-serif. Tabular numerals keep quantities aligned.
 | `.segment-needed`, `.segment-covered`, `.segment-delivered` | Still-needed, delivered-plus-reserved, and delivered layers |
 | `.overflow-cap`                                             | Separate over-allocation cap                                |
 | `.bar-legend`, `.bar-legend-item`, `.legend-swatch*`        | Visible labels/patterns so bar meaning is not colour-only   |
+| `.stack`, `.stack-tight`, `.card-list`, `.entity-card`      | Responsive vertical page and card layouts                   |
+| `.page-heading`, `.card-heading`, `.delivery-summary`       | Section headings and the delivery count                     |
+| `.item-list`, `.stock-item`, `.stock-meter`                 | Stock quantities and compact stock bars                     |
+| `.request-row`, `.request-card`, `.request-facts`           | Thermal request details and quantities                      |
+| `.claim-list`, `.claim-item`                                | Recent and incoming claim rows                              |
+| `.inline-form`, `.button-row`, `.inline-confirmation`       | Inline edits and in-page confirmation                       |
 | `.alt-strip`                                                | Alternate pickup strip with dashed border                   |
 | `.num-changed`                                              | Newly changed quantity                                      |
 | `.btn-shake`                                                | Brief validation/error attention on an action               |
@@ -60,10 +66,10 @@ to Segoe UI, system UI and sans-serif. Tabular numerals keep quantities aligned.
 Set only `--coverage` on a thermal row; it is the clamped percentage
 `(needed - remaining) / needed * 100`, in the range 0–100. The stylesheet
 provides a three-stop cold/cold/warm fallback before the `color-mix()` rule.
-For the segmented bar, stack absolute full-width layers back to front: still
-needed at 100%, delivered plus reserved at its cumulative fraction, then
-delivered at its cumulative fraction. Scale each from the left with
-`scaleX(var(--fraction))`; show a labelled legend and a separate overflow cap.
+For the segmented bar, paint still-needed at 100%, delivered plus reserved at
+its cumulative fraction, then delivered at its cumulative fraction. The SVG
+layers share one viewBox and are painted back to front; the overflow cap is
+separate from the need scale.
 
 ## Motion
 

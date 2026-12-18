@@ -542,6 +542,12 @@ def test_create_claim_stock_too_low_returns_409_with_available(
         body = json.loads(resp["body"])
         assert body["error"] == "STOCK_TOO_LOW"
         assert body["available"] == 3
+        assert body["nextOption"] == {
+            "pointId": "pt-1",
+            "shelterId": "sh-1",
+            "item": "blankets",
+            "qty": 3,
+        }
 
 
 def test_create_claim_missing_stock_returns_404_unknown_item(
@@ -580,7 +586,12 @@ def test_create_claim_exceeds_need_returns_409(
 ) -> None:
     with mock_aws():
         _, tables = _setup_tables(monkeypatch)
-        tables["stock"].put_item(Item={"pointId": "pt-1", "item": "blankets", "qty": 20})
+        tables["stock"].put_item(
+            Item={"pointId": "pt-1", "item": "blankets", "qty": 20, "lat": 9, "lng": 76}
+        )
+        tables["requests"].put_item(
+            Item={"shelterId": "sh-2", "item": "blankets", "remaining": 6, "lat": 9, "lng": 77}
+        )
         tables["requests"].put_item(
             Item={
                 "shelterId": "sh-1",
@@ -604,4 +615,12 @@ def test_create_claim_exceeds_need_returns_409(
         )
         resp = handle_create_claim(event, {})
         assert resp["statusCode"] == 409
-        assert json.loads(resp["body"])["error"] == "EXCEEDS_NEED"
+        body = json.loads(resp["body"])
+        assert body["error"] == "EXCEEDS_NEED"
+        assert body["remaining"] == 2
+        assert body["nextOption"] == {
+            "pointId": "pt-1",
+            "shelterId": "sh-2",
+            "item": "blankets",
+            "qty": 6,
+        }

@@ -12,7 +12,7 @@ from decimal import Decimal
 from typing import Any, Literal
 
 from boto3.dynamodb.types import TypeDeserializer
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 
 from blanket_run.ddb import get_ddb_client, get_ddb_resource, get_table_names
 from blanket_run.errors import (
@@ -22,6 +22,10 @@ from blanket_run.errors import (
     STOCK_TOO_LOW,
     UNKNOWN_ITEM,
     ApiError,
+)
+from blanket_run.next_option import (
+    suggest_after_need_failure,
+    suggest_after_stock_failure,
 )
 from blanket_run.notifications import notify_claim_created
 from blanket_run.responses import err, ok
@@ -105,6 +109,22 @@ def _fetch_existing_claim(
     return None
 
 
+def _next_option(
+    suggest: Callable[..., dict[str, Any] | None],
+    resource: Any | None,
+    point_id: str,
+    item: str,
+    shelter_id: str,
+) -> dict[str, Any] | None:
+    if resource is None:
+        return None
+    try:
+        return suggest(point_id, item, shelter_id, resource=resource)
+    except (BotoCoreError, ClientError):
+        logger.warning("Could not read alternative pickup availability", exc_info=True)
+        return None
+
+
 def resolve_transaction_cancellation(
     exc: ClientError,
     reasons: list[dict[str, Any]],
@@ -119,6 +139,7 @@ def resolve_transaction_cancellation(
     item: str,
     qty: int,
     expected_version: int,
+    resource: Any | None = None,
 ) -> CancellationDecision:
     """Evaluate CancellationReasons (one per action, in order) using the spec precedence."""
     # 1. Action 2 failed -> duplicate claimId: return the existing claim (200).
@@ -165,7 +186,9 @@ def resolve_transaction_cancellation(
                 f"Only {available} {item} available at {point_id}",
                 409,
                 available=available,
-                nextOption=None,
+                nextOption=_next_option(
+                    suggest_after_stock_failure, resource, point_id, item, shelter_id
+                ),
             ),
         )
 
@@ -199,7 +222,10 @@ def resolve_transaction_cancellation(
                 EXCEEDS_NEED,
                 f"Requested qty {qty} exceeds remaining shelter need",
                 409,
-                nextOption=None,
+                remaining=max(0, int(req_item["remaining"])),
+                nextOption=_next_option(
+                    suggest_after_need_failure, resource, point_id, item, shelter_id
+                ),
             ),
         )
 
@@ -342,6 +368,7 @@ def handle_create_claim(
                 item=item,
                 qty=qty,
                 expected_version=version,
+                resource=resource,
             )
             if decision.action == "return":
                 assert decision.response is not None

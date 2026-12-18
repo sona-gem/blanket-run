@@ -1,9 +1,9 @@
-"""Unit tests for blanket_run.router and pre-wired handler stubs."""
+"""Unit tests for blanket_run.router and application route registration."""
 
 import json
 
 from blanket_run.errors import ApiError
-from blanket_run.handler import lambda_handler
+from blanket_run.handler import build_router
 from blanket_run.responses import ok
 from blanket_run.router import Router
 
@@ -79,20 +79,25 @@ def test_router_catches_api_error_with_extra() -> None:
     }
 
 
-def test_prewired_lambda_handler_routes_return_501_stubs() -> None:
+def test_application_router_dispatches_to_registered_handlers(monkeypatch) -> None:
+    register = Router.register
+
+    def register_probe(self, method, pattern, handler) -> None:
+        register(self, method, pattern, lambda event, params: ok(handler.__name__))
+
+    monkeypatch.setattr(Router, "register", register_probe)
+    router = build_router()
     routes = [
-        ("GET", "/overview"),
-        ("POST", "/claims"),
-        ("POST", "/claims/123/adjust"),
-        ("POST", "/claims/123/deliver"),
-        ("POST", "/claims/123/cancel"),
-        ("PUT", "/requests/sh-1/blankets"),
-        ("POST", "/stock/pt-1/blankets/delta"),
-        ("GET", "/runs"),
+        ("GET", "/overview", "handle_get_overview"),
+        ("POST", "/claims", "handle_create_claim"),
+        ("POST", "/claims/123/adjust", "handle_adjust_claim"),
+        ("POST", "/claims/123/deliver", "handle_deliver_claim"),
+        ("POST", "/claims/123/cancel", "handle_cancel_claim"),
+        ("PUT", "/requests/sh-1/blankets", "handle_put_request"),
+        ("POST", "/stock/pt-1/blankets/delta", "handle_stock_delta"),
+        ("GET", "/runs", "handle_get_runs"),
     ]
-    for method, path in routes:
-        resp = lambda_handler(_event(method, path), None)
-        assert resp["statusCode"] == 501
-        body = json.loads(resp["body"])
-        assert body["ok"] is False
-        assert body["error"] == "NOT_IMPLEMENTED"
+    for method, path, handler_name in routes:
+        response = router.dispatch(_event(method, path))
+        assert response["statusCode"] == 200
+        assert json.loads(response["body"])["data"] == handler_name

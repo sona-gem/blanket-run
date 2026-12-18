@@ -39,18 +39,20 @@ export function RunChangeBanner({ run, onResolved }: RunChangeBannerProps) {
         const available = reason.extra.available;
         setError(
           typeof available === "number"
-            ? `Only ${available} units are available. Adjust the quantity and try again.`
-            : `${reason.message} Adjust the quantity and try again.`,
+            ? `Only ${available} units are available. The quantity is unchanged; adjust it and try again.`
+            : `${reason.message} The quantity is unchanged; adjust it and try again.`,
         );
       } else if (reason instanceof ApiError && reason.code === "EXCEEDS_NEED") {
         const remaining = reason.extra.remaining;
         setError(
           typeof remaining === "number"
-            ? `Only ${remaining} units of need remain. Adjust the quantity and try again.`
-            : `${reason.message} Adjust the quantity and try again.`,
+            ? `Only ${remaining} units are still needed. The quantity is unchanged; adjust it and try again.`
+            : `${reason.message} The quantity is unchanged; adjust it and try again.`,
         );
       } else {
-        setError(reason instanceof Error ? reason.message : String(reason));
+        setError(
+          `${reason instanceof Error ? reason.message : String(reason)} The quantity is unchanged; retry when ready.`,
+        );
       }
     } finally {
       setBusy(false);
@@ -68,7 +70,7 @@ export function RunChangeBanner({ run, onResolved }: RunChangeBannerProps) {
       </span>
       <div className="stack">
         <h3 id={`change-${run.claim.claimId}`}>
-          {run.request.shelterName} changed its request {requestSummary}.
+          {run.request.shelterName} changed its request for {run.claim.item} {requestSummary}.
         </h3>
         {run.overAllocatedBy > 0 && (
           <p>

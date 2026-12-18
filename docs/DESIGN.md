@@ -46,6 +46,7 @@ to Segoe UI, system UI and sans-serif. Tabular numerals keep quantities aligned.
 | `.empty-state`                                              | Helpful empty state; include a next action                  |
 | `.skeleton`, `.skeleton-line`, `.skeleton-line-short`       | Loading placeholder                                         |
 | `.thermal-row`                                              | Request row with a cold-to-warm coverage tint               |
+| `.coverage-0` … `.coverage-100`                             | Coverage tint in one-point steps, without inline styles     |
 | `.segment-bar`, `.segment-layer`                            | Full-width layered quantity bar                             |
 | `.segment-needed`, `.segment-covered`, `.segment-delivered` | Still-needed, delivered-plus-reserved, and delivered layers |
 | `.overflow-cap`                                             | Separate over-allocation cap                                |
@@ -63,9 +64,10 @@ to Segoe UI, system UI and sans-serif. Tabular numerals keep quantities aligned.
 
 ## Coverage and bars
 
-Set only `--coverage` on a thermal row; it is the clamped percentage
-`(needed - remaining) / needed * 100`, in the range 0–100. The stylesheet
-provides a three-stop cold/cold/warm fallback before the `color-mix()` rule.
+Use the nearest integer `.coverage-*` class for the clamped percentage
+`(needed - remaining) / needed * 100`, in the range 0–100. Coverage uses
+classes rather than inline styles. The stylesheet provides a three-stop
+cold/cold/warm fallback before the `color-mix()` rule.
 For the segmented bar, paint still-needed at 100%, delivered plus reserved at
 its cumulative fraction, then delivered at its cumulative fraction. The SVG
 layers share one viewBox and are painted back to front; the overflow cap is

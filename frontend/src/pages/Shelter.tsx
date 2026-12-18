@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type CSSProperties } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { putRequest } from "../api/requests";
 import { ApiError } from "../api/http";
 import { CoverageBar } from "../components/CoverageBar";
@@ -96,10 +96,8 @@ export function Shelter({ session }: ShelterProps) {
     } catch (reason) {
       const message =
         reason instanceof ApiError && reason.code === "INVALID_INPUT"
-          ? "Needed quantity cannot be below the number already delivered."
-          : reason instanceof Error
-            ? reason.message
-            : String(reason);
+          ? `Needed quantity cannot be below the number already delivered. Enter at least ${Math.max(1, fulfilled)} and save again.`
+          : `${reason instanceof Error ? reason.message : String(reason)} Your draft is unchanged; review it and save again.`;
       setErrors((current) => ({ ...current, [key]: message }));
     } finally {
       setSaving(null);
@@ -139,89 +137,102 @@ export function Shelter({ session }: ShelterProps) {
       {!shelter ? (
         <div className="empty-state">
           <h3>No shelter requests found</h3>
-          <p>Request data will appear here after it is added.</p>
+          <p>Ask a coordinator to add this shelter's requests, then refresh.</p>
+          <button type="button" className="secondary" onClick={() => void refresh()}>
+            Refresh requests
+          </button>
         </div>
       ) : (
         <>
           <section className="stack" aria-labelledby="request-list-heading">
             <h3 id="request-list-heading">Requests for {shelter.name}</h3>
-            {shelter.requests.map((request) => {
-              const key = requestKey(shelter.shelterId, request.item);
-              const isSaving = saving === key;
-              const coverage =
-                request.needed > 0
-                  ? Math.max(
-                      0,
-                      Math.min(
-                        100,
-                        ((request.fulfilled + request.claimedOpen) / request.needed) * 100,
-                      ),
-                    )
-                  : 0;
-              return (
-                <article
-                  className="request-card thermal-row"
-                  key={request.item}
-                  style={{ "--coverage": coverage } as CSSProperties}
-                >
-                  <div className="card-heading">
-                    <h4>{request.item}</h4>
-                    <strong>Needed {request.needed}</strong>
-                  </div>
-                  <CoverageBar
-                    needed={request.needed}
-                    fulfilled={request.fulfilled}
-                    claimedOpen={request.claimedOpen}
-                    overAllocatedBy={request.overAllocatedBy}
-                    label={`${request.item}: ${request.fulfilled} delivered, ${request.claimedOpen} open claims, ${request.unmet} still needed`}
-                  />
-                  <ul className="request-facts">
-                    <li>{request.fulfilled} delivered</li>
-                    <li>{request.claimedOpen} open claims</li>
-                    <li>{request.unmet} still needed</li>
-                  </ul>
-                  {request.overAllocatedBy > 0 && (
-                    <p className="status-chip status-urgent">
-                      Over-allocated by {request.overAllocatedBy}
-                    </p>
-                  )}
-                  <form
-                    className="inline-form request-edit"
-                    onSubmit={(event) => void saveRequest(event, request.item, request.fulfilled)}
+            {shelter.requests.length === 0 ? (
+              <div className="empty-state">
+                <p>No requests are listed for this shelter. Ask a coordinator to add them.</p>
+                <button type="button" className="secondary" onClick={() => void refresh()}>
+                  Refresh requests
+                </button>
+              </div>
+            ) : (
+              shelter.requests.map((request) => {
+                const key = requestKey(shelter.shelterId, request.item);
+                const isSaving = saving === key;
+                const coverage =
+                  request.needed > 0
+                    ? Math.max(
+                        0,
+                        Math.min(
+                          100,
+                          ((request.fulfilled + request.claimedOpen) / request.needed) * 100,
+                        ),
+                      )
+                    : 0;
+                return (
+                  <article
+                    className={`request-card thermal-row coverage-${Math.round(coverage)}`}
+                    key={request.item}
                   >
-                    <label className="field">
-                      <span className="field-label">Update needed</span>
-                      <input
-                        type="number"
-                        min={Math.max(1, request.fulfilled)}
-                        step={1}
-                        value={drafts[key] ?? String(request.needed)}
-                        onChange={(event) => {
-                          const value = event.target.value;
-                          setDrafts((current) => ({ ...current, [key]: value }));
-                          setDirty((current) => new Set([...current, key]));
-                          setErrors((current) => ({ ...current, [key]: "" }));
-                        }}
-                        aria-describedby={errors[key] ? `request-error-${request.item}` : undefined}
-                        disabled={isSaving}
-                      />
-                    </label>
-                    <button
-                      type="submit"
-                      disabled={isSaving}
-                      className={isSaving ? "btn-loading" : ""}
+                    <div className="card-heading">
+                      <h4>{request.item}</h4>
+                      <strong>Needed {request.needed}</strong>
+                    </div>
+                    <CoverageBar
+                      needed={request.needed}
+                      fulfilled={request.fulfilled}
+                      claimedOpen={request.claimedOpen}
+                      overAllocatedBy={request.overAllocatedBy}
+                      label={`${request.item}: ${request.fulfilled} delivered, ${request.claimedOpen} claimed, ${request.unmet} still needed`}
+                    />
+                    <ul className="request-facts">
+                      <li>{request.fulfilled} delivered</li>
+                      <li>{request.claimedOpen} claimed</li>
+                      <li>{request.unmet} still needed</li>
+                    </ul>
+                    {request.overAllocatedBy > 0 && (
+                      <p className="status-chip status-urgent">
+                        Over-allocated by {request.overAllocatedBy}
+                      </p>
+                    )}
+                    <form
+                      className="inline-form request-edit"
+                      onSubmit={(event) => void saveRequest(event, request.item, request.fulfilled)}
                     >
-                      Save request
-                    </button>
-                  </form>
-                  {errors[key] && (
-                    <p id={`request-error-${request.item}`} className="field-error" role="alert">
-                      {errors[key]}
-                    </p>
-                  )}
-                </article>
-              );
-            })}
+                      <label className="field">
+                        <span className="field-label">Update needed</span>
+                        <input
+                          type="number"
+                          min={Math.max(1, request.fulfilled)}
+                          step={1}
+                          value={drafts[key] ?? String(request.needed)}
+                          onChange={(event) => {
+                            const value = event.target.value;
+                            setDrafts((current) => ({ ...current, [key]: value }));
+                            setDirty((current) => new Set([...current, key]));
+                            setErrors((current) => ({ ...current, [key]: "" }));
+                          }}
+                          aria-describedby={
+                            errors[key] ? `request-error-${request.item}` : undefined
+                          }
+                          disabled={isSaving}
+                        />
+                      </label>
+                      <button
+                        type="submit"
+                        disabled={isSaving}
+                        className={isSaving ? "btn-loading" : ""}
+                      >
+                        Save request
+                      </button>
+                    </form>
+                    {errors[key] && (
+                      <p id={`request-error-${request.item}`} className="field-error" role="alert">
+                        {errors[key]}
+                      </p>
+                    )}
+                  </article>
+                );
+              })
+            )}
           </section>
 
           <section className="stack" aria-labelledby="incoming-heading">
@@ -229,8 +240,11 @@ export function Shelter({ session }: ShelterProps) {
             {incoming.length === 0 ? (
               <div className="empty-state">
                 <p>
-                  No volunteers are currently on the way. This list refreshes every five seconds.
+                  No volunteers are currently on the way. A volunteer can claim available stock.
                 </p>
+                <button type="button" className="secondary" onClick={() => void refresh()}>
+                  Refresh incoming claims
+                </button>
               </div>
             ) : (
               <ul className="claim-list">

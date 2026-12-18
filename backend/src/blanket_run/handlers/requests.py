@@ -8,6 +8,7 @@ from botocore.exceptions import ClientError
 
 from blanket_run.ddb import build_attr_names, get_ddb_resource, get_table_names
 from blanket_run.errors import INVALID_INPUT, UNKNOWN_ITEM, ApiError
+from blanket_run.notifications import notify_request_updated
 from blanket_run.responses import ok
 from blanket_run.txn import MAX_ATTEMPTS, backoff
 from blanket_run.validation import int_field, str_field
@@ -82,7 +83,9 @@ def handle_put_request(event: dict[str, Any], params: dict[str, str]) -> dict[st
                 },
                 ReturnValues="ALL_NEW",
             )["Attributes"]
-            return ok({"request": _with_derived(updated)})
+            result = _with_derived(updated)
+            notify_request_updated(result)
+            return ok({"request": result})
         except ClientError as exc:
             if exc.response.get("Error", {}).get("Code") != "ConditionalCheckFailedException":
                 raise

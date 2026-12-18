@@ -23,6 +23,7 @@ from blanket_run.errors import (
     UNKNOWN_ITEM,
     ApiError,
 )
+from blanket_run.notifications import notify_claim_created
 from blanket_run.responses import err, ok
 from blanket_run.validation import int_field, str_field, uuid_field
 
@@ -363,6 +364,7 @@ def handle_create_claim(
             point_id=point_id,
             shelter_id=shelter_id,
         )
+        notify_claim_created(claim_item)
         return ok({"claim": claim_item}, status=201)
 
     return err(RETRY_LATER, "Transaction retries exhausted; please retry", 503)

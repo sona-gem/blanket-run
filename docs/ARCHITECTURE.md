@@ -1,10 +1,12 @@
 # Architecture
 
+![Blanket Run AWS architecture slide](architecture-slide.png)
+
 ## System Overview
 
 ```mermaid
 flowchart LR
-  Browser["Browser (React + Vite + Leaflet)"] -->|Static Assets| Amplify["AWS Amplify"]
+  Amplify["AWS Amplify Hosting"] -->|Static assets| Browser["Browser (React + Vite + Leaflet)"]
   Browser -->|HTTPS Function URL v2| Lambda["AWS Lambda (Python 3.12)"]
   Lambda -->|TransactWriteItems / Get / Put / Scan| DynamoDB["Amazon DynamoDB (On-Demand)"]
   Lambda -.->|Optional Alert| SNS["Amazon SNS"]
@@ -34,12 +36,12 @@ flowchart LR
 ### 1. `Stock`
 
 - **Keys:** `pointId` (PK, String), `item` (SK, String)
-- **Attributes:** `qty` (Number), `pointName` (String), `lat` (Decimal), `lng` (Decimal)
+- **Attributes:** `qty` (Number), `netDelta` (Number, total coordinator changes since seed), `pointName` (String), `lat` (Decimal), `lng` (Decimal)
 
 ### 2. `Requests`
 
 - **Keys:** `shelterId` (PK, String), `item` (SK, String)
-- **Attributes:** `needed` (Number), `fulfilled` (Number), `remaining` (Number), `version` (Number), `shelterName` (String), `lat` (Decimal), `lng` (Decimal), `lastChange` (String or null)
+- **Attributes:** `needed` (Number), `fulfilled` (Number), `remaining` (Number), `version` (Number), `shelterName` (String), `lat` (Decimal), `lng` (Decimal), `lastChange` (map with `from`, `to`, and `at`, or null)
 
 ### 3. `Claims`
 
@@ -61,3 +63,5 @@ These invariants must hold after every successful request and are checked by `sc
 1. **Non-negative stock:** `Stock.qty >= 0` for every `(pointId, item)`.
 2. **Stock conservation:** For each `(pointId, item)`, `current Stock.qty + sum(qty of claimed or delivered Claims) == seeded qty + sum(net deltas)`.
 3. **Request balance:** For each `(shelterId, item)`, `Requests.remaining == Requests.needed - Requests.fulfilled - sum(qty of claimed Claims)`.
+
+4. **Delivery totals:** `Requests.fulfilled == sum(qty of delivered Claims)`.

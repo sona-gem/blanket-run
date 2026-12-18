@@ -239,14 +239,26 @@ def _scan_items(table: Any) -> list[dict[str, Any]]:
         args["ExclusiveStartKey"] = last_key
 
 
+def stock_baseline() -> dict[tuple[str, str], int]:
+    """Return starting inventory by collection point and item."""
+    return {(row["pointId"], row["item"]): row["qty"] for row in _STOCK_SEED}
+
+
+def request_seed_keys() -> set[tuple[str, str]]:
+    """Return shelter and item pairs required by the demo fixture."""
+    return {(row["shelterId"], row["item"]) for row in _REQUEST_SEED}
+
+
 def check_seed(resource: Any, tables: dict[str, str]) -> bool:
     """Check stock and request keys and counters, and confirm there are no claims."""
     stock_rows = _scan_items(resource.Table(tables["stock"]))
     request_rows = _scan_items(resource.Table(tables["requests"]))
     claims_count = _count(resource.Table(tables["claims"]))
-    expected_stock = {(row["pointId"], row["item"]): row["qty"] for row in _STOCK_SEED}
+    expected_stock = stock_baseline()
     actual_stock = {(row["pointId"], row["item"]): int(row["qty"]) for row in stock_rows}
-    stock_ok = actual_stock == expected_stock
+    stock_ok = actual_stock == expected_stock and all(
+        row.get("netDelta", 0) == 0 for row in stock_rows
+    )
     request_fields = ("needed", "fulfilled", "remaining", "version")
     expected_requests = {
         (row["shelterId"], row["item"]): tuple(row[field] for field in request_fields)

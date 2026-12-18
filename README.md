@@ -12,27 +12,22 @@ During cold-weather drives, volunteer groups collect donated winter gear at drop
 
 Blanket Run gives **Coordinators**, **Volunteers**, and **Shelters** a shared view backed by DynamoDB transactions so stock is never double-claimed and mid-route request changes are surfaced immediately.
 
-## Status
+## What works
 
-Everything below reflects the current state of the repository. Only the project scaffold, shared backend helpers, and frontend API/session client are implemented so far.
+| Area | Features |
+| --- | --- |
+| Coordinator | Overview, stock adjustments, and collection and shelter map |
+| Volunteer | Nearby shelter selection, pickup claims, alternatives, and My runs |
+| Shelter | Edit requests, track unmet need, and see incoming claims |
+| Correctness | Transactional claims, guarded adjust/cancel/deliver, seed checks, and invariant verification |
+| Notifications | Best-effort SNS email on claims and request changes when configured |
 
-| Area | Status | Notes |
-| --- | --- | --- |
-| Project scaffold, CI, docs & ownership | [x] Done | Repo layout, CI workflow, CODEOWNERS, API contract |
-| Backend core helpers (`router`, `responses`, `validation`, `geo`, `ddb`) | [x] Done | Implemented with unit tests |
-| Frontend API client & `sessionStorage` role session | [x] Done | Typed fetch wrapper + split endpoint modules |
-| Transaction engine (`txn.py`) & `POST /claims` | [ ] TODO | Stubbed (`501 NOT_IMPLEMENTED`) |
-| Claim lifecycle (`adjust`, `deliver`, `cancel`) | [ ] TODO | Stubbed (`501 NOT_IMPLEMENTED`) |
-| Shelter requests (`PUT /requests/...`) & `GET /runs` | [ ] TODO | Stubbed (`501 NOT_IMPLEMENTED`) |
-| Stock deltas (`POST /stock/.../delta`) & `GET /overview` | [ ] TODO | Stubbed (`501 NOT_IMPLEMENTED`) |
-| Frontend pages (`Overview`, `Volunteer`, `Shelter`, `Coordinator`, `MapView`) | [ ] TODO | Placeholder components with TODOs |
-| Scripts (`seed.py`, `invariants.py`, `concurrency_test.py`) | [ ] TODO | Stubbed CLI entrypoints |
-| AWS infrastructure (`infra/`) | [ ] TODO | SAM template / console setup pending |
+See [testing instructions](docs/TESTING.md), the [demo checklist](docs/DEMO_CHECKLIST.md), and the [hackathon writeup](docs/WRITEUP.md).
 
 ## How It Works (The Two Hard Parts)
 
 1. **No double-claiming stock (`POST /claims`)**
-   Claiming blankets uses a DynamoDB `TransactWriteItems` call with conditional writes: it atomically decrements the drop-off point's `Stock`, increments the shelter's `Requests` claim reservation (`remaining`), writes the `Claims` record (`attribute_not_exists(claimId)`), and appends an `Activity` item. A client-generated UUID (`claimId`) makes retries idempotent: repeating the same `claimId` returns `200` with the existing claim instead of decrementing stock twice.
+   Claiming blankets uses a DynamoDB `TransactWriteItems` call with conditional writes: it atomically decrements the drop-off point's `Stock`, reduces the shelter's `Requests.remaining` counter, and writes the `Claims` record (`attribute_not_exists(claimId)`). The handler writes an activity record after the transaction succeeds. A client-generated UUID (`claimId`) makes retries idempotent: repeating the same `claimId` returns `200` with the existing claim instead of decrementing stock twice.
 
 2. **Mid-route shelter changes (`GET /runs` + `POST /claims/{id}/adjust`)**
    Each shelter request tracks a monotonically increasing `version` and `lastChange` summary. When a shelter updates `needed`, `version` increments. When the volunteer checks their runs (`GET /runs?volunteer=...`), any active claim whose `requestVersion` lags behind the current request `version` is flagged with `changed: true` and `lastChange`, prompting the volunteer to adjust or keep their run.

@@ -32,7 +32,7 @@ def handle_stock_delta(event: dict[str, Any], params: dict[str, str]) -> dict[st
 
     table = get_ddb_resource().Table(get_table_names()["stock"])
     key = {"pointId": point_id, "item": item}
-    names = build_attr_names(["pointId", "item", "qty"])
+    names = build_attr_names(["pointId", "item", "qty", "netDelta"])
     values: dict[str, Any] = {":delta": delta}
     condition = "attribute_exists(#pointId) AND attribute_exists(#item)"
     if delta < 0:
@@ -42,7 +42,7 @@ def handle_stock_delta(event: dict[str, Any], params: dict[str, str]) -> dict[st
     try:
         updated = table.update_item(
             Key=key,
-            UpdateExpression="ADD #qty :delta",
+            UpdateExpression="ADD #qty :delta, #netDelta :delta",
             ConditionExpression=condition,
             ExpressionAttributeNames=names,
             ExpressionAttributeValues=values,

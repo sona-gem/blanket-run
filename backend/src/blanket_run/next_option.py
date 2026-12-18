@@ -167,9 +167,12 @@ def suggest_after_stock_failure(
     point_id: str,
     item: str,
     shelter_id: str,
+    *,
+    resource: Any | None = None,
 ) -> Option | None:
     """Load Requests[shelter_id, item] and Stock for item, then suggest an alternative."""
-    resource = get_ddb_resource()
+    if resource is None:
+        resource = get_ddb_resource()
     table_names = get_table_names()
 
     req_resp = resource.Table(table_names["requests"]).get_item(
@@ -192,9 +195,12 @@ def suggest_after_need_failure(
     point_id: str,
     item: str,
     failed_shelter_id: str,
+    *,
+    resource: Any | None = None,
 ) -> Option | None:
     """Load Stock[point_id, item] and Requests for item, then suggest an alternative."""
-    resource = get_ddb_resource()
+    if resource is None:
+        resource = get_ddb_resource()
     table_names = get_table_names()
 
     stock_resp = resource.Table(table_names["stock"]).get_item(

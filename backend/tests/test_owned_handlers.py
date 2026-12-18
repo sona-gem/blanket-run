@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import os
+import runpy
 import uuid
 from decimal import Decimal
 from pathlib import Path
@@ -594,3 +595,33 @@ def test_seed_check_is_read_only_and_detects_legacy_request_keys(
         )["Item"]["needed"]
         == 8
     )
+
+
+def test_invariants_include_stock_deltas_and_detect_drift(
+    ddb: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    resource, tables = ddb["resource"], ddb["tables"]
+    assert seed_script.run_seed(resource, tables)
+    monkeypatch.syspath_prepend(str(_REPO / "scripts"))
+    check = runpy.run_path(str(_REPO / "scripts" / "invariants.py"))["check_invariants"]
+
+    response = stock.handle_stock_delta(
+        {"body": json.dumps({"delta": 2})}, {"pointId": "P1", "item": "blankets"}
+    )
+    assert _payload(response)["stock"]["netDelta"] == 2
+    assert check(resource, tables) == []
+
+    resource.Table(tables["stock"]).update_item(
+        Key={"pointId": "P1", "item": "blankets"},
+        UpdateExpression="SET qty = :qty",
+        ExpressionAttributeValues={":qty": 14},
+    )
+    resource.Table(tables["requests"]).update_item(
+        Key={"shelterId": "S1", "item": "blankets"},
+        UpdateExpression="SET fulfilled = :value, remaining = :value",
+        ExpressionAttributeValues={":value": 2},
+    )
+    errors = check(resource, tables)
+    assert any("does not conserve units" in error for error in errors)
+    assert any("fulfilled=2" in error for error in errors)
+    assert any("remaining=2" in error for error in errors)

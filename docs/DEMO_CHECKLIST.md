@@ -60,6 +60,27 @@ still needed**.
 > On the map, choosing Kottayam sorts the shelters by distance, so a volunteer
 > can see which ones are closest before choosing a pickup.”
 
+## Double-claim recording
+
+After Person C's overview and map, open two separate Volunteer sessions. In
+each, select P1, blankets, S1, and 10 units before either session submits.
+
+1. Keep both sessions visible. In the first, click **Claim pickup** and show
+   the confirmed run.
+2. In the second, submit the same pickup before its background refresh. Show
+   the 409 message and the suggested pickup from another collection point.
+3. Click **Use suggested pickup** to show the fields change. Leave the suggested
+   pickup unclaimed so the winning run can carry into the mid-route scene.
+4. For the genuinely parallel case, include the output of the hosted concurrency
+   test and read-only invariant check from a separate clean test run.
+
+> “Both volunteers had seen the same ten blankets. DynamoDB reserved those
+> blankets and the shelter's request in one transaction. The second volunteer
+> gets another pickup to review.”
+
+For a continuous take, keep the winning volunteer's run and edit S1 to 50 in
+the shelter tab. For a separate take, start Segment 2 from its clean fixture.
+
 ## Segment 2: Mid-route request change
 
 **Starting state:** Reset state, deployed `POST /claims` available, and a
@@ -138,3 +159,17 @@ blankets needed **82**, delivered **0**, claimed/open **10**, and still needed
   sequence rather than trying to repair counters manually.
 - If the API is unreachable, verify `API_URL`, deployment health, and browser
   network connectivity before resetting or recording again.
+
+
+## Final video edit
+
+| Time | Owner | Footage |
+| --- | --- | --- |
+| 0:00–0:20 | D | Introduce the winter donation drive and the coordination problem |
+| 0:20–1:20 | C | Overview, shelter needs, and the map |
+| 1:20–2:10 | A | Double claim and the suggested alternative, with parallel-test evidence |
+| 2:10–2:30 | B | Shelter edits the request and the volunteer sees the change |
+| 2:30–3:00 | D | Architecture, AWS console evidence, and close |
+
+Use the architecture slide from [Architecture](ARCHITECTURE.md). Check captions
+and the unlisted or public link in a signed-out browser before submission.

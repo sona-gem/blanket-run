@@ -41,12 +41,14 @@ export function App() {
 
   if (!session) {
     return (
-      <main className="container">
-        <h1>Blanket Run</h1>
-        <p className="muted">
-          Choose a role and enter your name (stored per browser tab in sessionStorage, no login).
-        </p>
-        <form className="picker-form" onSubmit={handleRoleSubmit}>
+      <main className="container welcome">
+        <header className="winter-masthead welcome-masthead">
+          <span className="blanket-mark" aria-hidden="true" />
+          <h1>Blanket Run</h1>
+          <p>Coordinate winter donations and shelter pickups.</p>
+        </header>
+        <form className="panel picker-form welcome-form" onSubmit={handleRoleSubmit}>
+          <h2>Choose your role</h2>
           <label>
             Role
             <select value={roleInput} onChange={(e) => setRoleInput(e.target.value as Role)}>
@@ -75,12 +77,15 @@ export function App() {
 
   return (
     <div className="container">
-      <header className="topbar">
-        <div>
-          <strong>Blanket Run</strong>
-          <span className="badge">
-            {session.name} · {session.role}
-          </span>
+      <header className="topbar winter-masthead">
+        <div className="app-identity">
+          <span className="blanket-mark" aria-hidden="true" />
+          <div className="app-identity-text">
+            <h1>Blanket Run</h1>
+            <span className="badge">
+              {session.name} · {session.role}
+            </span>
+          </div>
         </div>
         <button type="button" className="secondary" onClick={handleSwitchUser}>
           Switch role
@@ -93,6 +98,7 @@ export function App() {
             key={tab}
             type="button"
             className={activeTab === tab ? "tab active" : "tab"}
+            aria-current={activeTab === tab ? "page" : undefined}
             onClick={() => setActiveTab(tab)}
           >
             {tab}

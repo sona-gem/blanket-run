@@ -63,7 +63,7 @@ function VolunteerRunCard({
         <h4>
           {claim.qty} {claim.item} for {request.shelterName}
         </h4>
-        <span className="badge">{claim.status}</span>
+        <span className="status-chip status-reserved">Claimed</span>
       </div>
       <p className="muted">Pickup from {pointName}</p>
       {claim.status === "claimed" && (
@@ -295,14 +295,18 @@ export function Volunteer({ session }: { session: UserSession }) {
         ) : (
           !overview.loading && <p className="muted">No pickup stock is available yet.</p>
         )}
-        {message && <p role="status">{message}</p>}
+        {message && (
+          <p className="banner banner-warning" role="status">
+            {message}
+          </p>
+        )}
         {failure && (
-          <p role="alert" className="field-error">
+          <p role="alert" className="banner banner-error">
             {failure}
           </p>
         )}
         {option && (
-          <div className="inline-confirmation">
+          <div className="inline-confirmation alt-strip">
             <p>
               Try {option.qty} {option.item} from{" "}
               {points.find((row) => row.pointId === option.pointId)?.name ?? option.pointId}

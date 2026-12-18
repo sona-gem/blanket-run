@@ -166,6 +166,13 @@ textarea {
   border-bottom: 1px solid var(--line);
 }
 
+.dispatch-summary {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+}
+
 .delivery-summary {
   font-size: 1.2rem;
   font-weight: 700;
@@ -217,6 +224,72 @@ textarea {
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
+}
+
+.winter-masthead {
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--surface) 0%, var(--cold) 76%);
+}
+
+.blanket-mark {
+  display: block;
+  flex: 0 0 2.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid #486477;
+  border-radius: var(--radius-control);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, #ffffff65 6px 8px),
+    repeating-linear-gradient(0deg, #49677d 0 6px, #89a8bc 6px 8px);
+}
+
+.topbar .app-identity {
+  flex: 1 1 12rem;
+  flex-wrap: nowrap;
+}
+
+.app-identity-text {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.app-identity-text h1 {
+  font-size: 1.35rem;
+}
+
+.app-identity-text .badge {
+  justify-self: start;
+  background-color: var(--surface);
+}
+
+.welcome {
+  display: grid;
+  gap: 1rem;
+  padding-block-start: clamp(1rem, 9vh, 5rem);
+}
+
+.welcome-masthead {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 6vw, 2.5rem);
+}
+
+.welcome-masthead h1 {
+  font-size: clamp(2.4rem, 7vw, 3.6rem);
+  letter-spacing: -0.04em;
+}
+
+.welcome-masthead p {
+  color: var(--muted);
+}
+
+.picker-form.welcome-form {
+  width: 100%;
+  margin-top: 0;
 }
 
 .badge {

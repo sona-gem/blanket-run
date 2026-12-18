@@ -53,7 +53,8 @@ export function Overview({ session }: OverviewProps) {
   const blanketNeed = blankets.reduce((total, request) => total + request.needed, 0);
   const blanketDelivered = blankets.reduce((total, request) => total + request.fulfilled, 0);
   const blanketOpen = blankets.reduce((total, request) => total + (request.claimedOpen ?? 0), 0);
-  const blanketCount = Math.min(blanketNeed, blanketDelivered + blanketOpen);
+  const blanketCount = Math.max(0, Math.min(blanketNeed, blanketDelivered + blanketOpen));
+  const blanketCoverage = blanketNeed > 0 ? Math.round((blanketCount / blanketNeed) * 100) : 0;
   const maxQtyByItem = new Map<string, number>();
   for (const point of data.points) {
     for (const item of point.items) {
@@ -91,12 +92,17 @@ export function Overview({ session }: OverviewProps) {
         </div>
       )}
 
-      <p className="delivery-summary">
-        <span className={diffFlags.has("blanket-summary") ? "num-changed" : undefined}>
-          {blanketCount} of {blanketNeed}
-        </span>{" "}
-        blankets delivered or on the way
-      </p>
+      {blanketNeed > 0 && (
+        <div className={`thermal-row coverage-${blanketCoverage} dispatch-summary`}>
+          <p className="delivery-summary">
+            <span className={diffFlags.has("blanket-summary") ? "num-changed" : undefined}>
+              {blanketCount} of {blanketNeed}
+            </span>{" "}
+            blankets delivered or on the way
+          </p>
+          <p>{blanketNeed - blanketCount} still needed</p>
+        </div>
+      )}
 
       {!hasData ? (
         <div className="empty-state">

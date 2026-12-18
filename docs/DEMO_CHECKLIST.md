@@ -1,10 +1,21 @@
 # Demo recording checklist
 
-Reset with `python scripts/seed.py --reset --yes` against the same DynamoDB
-tables used by the deployed API. Set `API_URL` to that API's base URL before
-running `python scripts/demo_midroute.py`. The script verifies the fresh state,
-creates the claim through `POST /claims`, waits for Enter, edits S1, and prints
-the volunteer's runs.
+From the repo root, use `python scripts/seed.py --check` to verify that the
+configured DynamoDB tables match the demo fixture. This is read-only and
+reports mismatched stock, request keys or counters, and existing claims.
+
+For a shared reset, agree on a reset window with the team and verify the AWS
+account, region (`ap-southeast-2`), and table names against the deployed Lambda.
+Pause demo writes and capture any test records the team wants to keep. Set
+`ALLOW_RESET=1` for the reset command, run `python scripts/seed.py --reset --yes`,
+then remove `ALLOW_RESET` and rerun `python scripts/seed.py --check`. For the demo
+use the canonical `P1`–`P3`, `S1`–`S3`, `blankets` and `jackets` fixture.
+A normal seed adds missing rows, so it cannot remove legacy slug IDs.
+
+Set `API_URL` to the deployed Function URL before running
+`python scripts/demo_midroute.py`. The script verifies the fresh state, creates
+the claim through `POST /claims`, waits for Enter, edits S1, and prints the
+volunteer's runs.
 
 ## Exact starting state after reset
 
@@ -37,7 +48,17 @@ still needed**.
 7. Show the 0-of-62 blankets delivery summary.
 8. Show S1's 30 blankets still needed and the segmented bar.
 9. Show the recent claims empty state.
-10. End the segment with the complete three-location stock view visible.
+10. Open **Map** and choose **Kottayam Collection Point** in **Distance from**.
+    Show the three collection points and three shelters, and open a shelter
+    marker to show its unmet quantities. Keep the nearest-first list on screen
+    for the handoff. Distances are straight-line estimates.
+
+**Person C voiceover**
+
+> “A coordinator can see what each collection point has and what the shelters
+> still need. Kottayam has ten blankets ready, and St Mary's needs thirty.
+> On the map, choosing Kottayam sorts the shelters by distance, so a volunteer
+> can see which ones are closest before choosing a pickup.”
 
 ## Segment 2: Mid-route request change
 
@@ -106,8 +127,8 @@ blankets needed **82**, delivered **0**, claimed/open **10**, and still needed
 
 ## Recovery
 
-- If the app is not at the initial values, run `python scripts/seed.py --reset
---yes` against the configured tables, then reload the browser.
+- If the app is not at the initial values, run the read-only seed check and
+  follow the shared reset procedure above before reloading.
 - If `POST /claims` returns 501 or `NOT_IMPLEMENTED`, stop; the claim-create
   endpoint must be deployed. Do not simulate a claim by editing DynamoDB.
 - If the claim succeeds but the banner does not appear, verify the volunteer

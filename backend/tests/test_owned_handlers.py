@@ -567,3 +567,30 @@ def test_seed_is_idempotent_and_reset_is_guarded(
     )
     assert ddb["resource"].Table(tables["claims"]).scan(ConsistentRead=True)["Count"] == 0
     assert ddb["resource"].Table(tables["activity"]).scan(ConsistentRead=True)["Count"] == 0
+
+
+def test_seed_check_is_read_only_and_detects_legacy_request_keys(
+    ddb: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    resource, tables = ddb["resource"], ddb["tables"]
+    monkeypatch.setattr(seed_script, "_resource", lambda: resource)
+    monkeypatch.setattr("sys.argv", ["seed.py", "--check"])
+
+    with pytest.raises(SystemExit) as exc:
+        seed_script.main()
+    assert exc.value.code == 1
+    assert resource.Table(tables["stock"]).scan(ConsistentRead=True)["Count"] == 0
+    assert resource.Table(tables["requests"]).scan(ConsistentRead=True)["Count"] == 0
+
+    assert seed_script.run_seed(resource, tables)
+    seed_script.main()
+    _request(ddb, shelter_id="vaikom", item="blanket", needed=8, fulfilled=0, remaining=8)
+    with pytest.raises(SystemExit) as exc:
+        seed_script.main()
+    assert exc.value.code == 1
+    assert (
+        resource.Table(tables["requests"]).get_item(
+            Key={"shelterId": "vaikom", "item": "blanket"}, ConsistentRead=True
+        )["Item"]["needed"]
+        == 8
+    )

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import type { UserSession } from "../lib/session";
 import { useOverview } from "../hooks/useOverview";
 import { CoverageBar } from "../components/CoverageBar";
@@ -12,6 +12,10 @@ function statusClass(status: ClaimStatus): string {
   if (status === "delivered") return "status-chip status-delivered";
   if (status === "cancelled") return "status-chip status-urgent";
   return "status-chip status-reserved";
+}
+
+function statusLabel(status: ClaimStatus): string {
+  return status === "claimed" ? "Claimed" : status === "delivered" ? "Delivered" : "Cancelled";
 }
 
 export function Overview({ session }: OverviewProps) {
@@ -97,16 +101,22 @@ export function Overview({ session }: OverviewProps) {
       {!hasData ? (
         <div className="empty-state">
           <h3>No dispatch records yet</h3>
-          <p>
-            Add collection-point stock or create shelter requests to start coordinating deliveries.
-          </p>
+          <p>Ask a coordinator to seed collection-point stock and shelter requests.</p>
+          <button type="button" className="secondary" onClick={() => void refresh()}>
+            Refresh overview
+          </button>
         </div>
       ) : (
         <>
           <section className="stack" aria-labelledby="points-heading">
             <h3 id="points-heading">Collection points</h3>
             {data.points.length === 0 ? (
-              <p className="muted">No collection-point stock has been recorded.</p>
+              <div className="empty-state">
+                <p>No collection-point stock is recorded. Ask a coordinator to add it.</p>
+                <button type="button" className="secondary" onClick={() => void refresh()}>
+                  Refresh overview
+                </button>
+              </div>
             ) : (
               <div className="card-list">
                 {data.points.map((point) => (
@@ -140,7 +150,12 @@ export function Overview({ session }: OverviewProps) {
           <section className="stack" aria-labelledby="shelters-heading">
             <h3 id="shelters-heading">Shelter requests</h3>
             {data.shelters.length === 0 ? (
-              <p className="muted">No shelter requests have been recorded.</p>
+              <div className="empty-state">
+                <p>No shelter requests are recorded. Ask a coordinator to add them.</p>
+                <button type="button" className="secondary" onClick={() => void refresh()}>
+                  Refresh overview
+                </button>
+              </div>
             ) : (
               <div className="card-list">
                 {data.shelters.map((shelter) => (
@@ -165,13 +180,12 @@ export function Overview({ session }: OverviewProps) {
                           : 0;
                       return (
                         <div
-                          className={`request-row thermal-row${diffFlags.has(flag) ? " alt-strip" : ""}`}
+                          className={`request-row thermal-row coverage-${Math.round(coverage)}${diffFlags.has(flag) ? " alt-strip" : ""}`}
                           key={request.item}
-                          style={{ "--coverage": coverage } as CSSProperties}
                         >
                           <div className="card-heading">
                             <strong>{request.item}</strong>
-                            <span className="muted">Need {request.needed}</span>
+                            <span className="muted">Needed {request.needed}</span>
                           </div>
                           <CoverageBar
                             needed={request.needed}
@@ -203,7 +217,9 @@ export function Overview({ session }: OverviewProps) {
           <section className="stack" aria-labelledby="claims-heading">
             <h3 id="claims-heading">Recent claims</h3>
             {data.claims.length === 0 ? (
-              <p className="muted">No claims have been made yet.</p>
+              <p className="muted">
+                No claims have been made yet. A volunteer can claim available stock.
+              </p>
             ) : (
               <ul className="claim-list">
                 {data.claims.slice(0, 10).map((claim) => (
@@ -216,7 +232,7 @@ export function Overview({ session }: OverviewProps) {
                         Collected at {claim.pointId} · {claim.volunteer}
                       </span>
                     </div>
-                    <span className={statusClass(claim.status)}>{claim.status}</span>
+                    <span className={statusClass(claim.status)}>{statusLabel(claim.status)}</span>
                   </li>
                 ))}
               </ul>

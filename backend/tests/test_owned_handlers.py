@@ -487,6 +487,17 @@ def test_stock_delta_requires_nonzero_integer(ddb: dict[str, Any], delta: Any) -
 def test_overview_distance_grouping_and_unknown_from(ddb: dict[str, Any]) -> None:
     _stock(ddb, qty=4)
     _stock(ddb, qty=5, point_id="P2")
+    point_two = (
+        ddb["resource"]
+        .Table(ddb["tables"]["stock"])
+        .get_item(
+            Key={"pointId": "P2", "item": "blankets"},
+            ConsistentRead=True,
+        )["Item"]
+    )
+    point_two["pointName"] = "Point Two"
+    point_two["lat"] = Decimal("9.60")
+    _put(ddb, "stock", point_two)
     _request(ddb, remaining=3, needed=10, fulfilled=2)
     _claim(ddb)
     response = _payload(overview.handle_get_overview({"queryStringParameters": {"from": "P1"}}, {}))
@@ -499,6 +510,33 @@ def test_overview_distance_grouping_and_unknown_from(ddb: dict[str, Any]) -> Non
     with pytest.raises(ApiError) as error:
         overview.handle_get_overview({"queryStringParameters": {"from": "unknown"}}, {})
     assert error.value.code == "INVALID_INPUT"
+
+
+def test_overview_ties_sort_by_rounded_distance_name_and_id(ddb: dict[str, Any]) -> None:
+    _stock(ddb, point_id="P1")
+    _stock(ddb, point_id="P2")
+    _stock(ddb, point_id="P3")
+    _stock(ddb, point_id="P4")
+    point_table = ddb["resource"].Table(ddb["tables"]["stock"])
+    points = {
+        "P1": ("Origin", Decimal("0"), Decimal("0")),
+        "P2": ("Zulu", Decimal("0"), Decimal("0.009")),
+        "P3": ("Alpha", Decimal("0"), Decimal("0.009")),
+        "P4": ("Alpha", Decimal("0"), Decimal("0.009")),
+    }
+    for point_id, (name, lat, lng) in points.items():
+        point = point_table.get_item(
+            Key={"pointId": point_id, "item": "blankets"},
+            ConsistentRead=True,
+        )["Item"]
+        point["pointName"] = name
+        point["lat"] = lat
+        point["lng"] = lng
+        _put(ddb, "stock", point)
+
+    data = _payload(overview.handle_get_overview({"queryStringParameters": {"from": "P1"}}, {}))
+    assert [point["pointId"] for point in data["points"]] == ["P1", "P3", "P4", "P2"]
+    assert [point["distanceKm"] for point in data["points"]] == [0.0, 1.0, 1.0, 1.0]
 
 
 def test_seed_is_idempotent_and_reset_is_guarded(

@@ -82,8 +82,8 @@ export function Coordinator({ session }: CoordinatorProps) {
         reason instanceof ApiError && reason.code === "STOCK_TOO_LOW"
           ? `Only ${String(reason.extra.available ?? "the reported number of")} ${pending.item} are available. Reduce the amount and try again.`
           : reason instanceof Error
-            ? reason.message
-            : String(reason);
+            ? `${reason.message} No stock was changed; verify the amount and try again.`
+            : `${String(reason)} No stock was changed; verify the amount and try again.`;
       setErrors((current) => ({ ...current, [pending.key]: message }));
       setPending(null);
     } finally {
@@ -110,7 +110,10 @@ export function Coordinator({ session }: CoordinatorProps) {
       {data.points.length === 0 ? (
         <div className="empty-state">
           <h3>No collection points yet</h3>
-          <p>Stock records will appear here when the collection points are seeded.</p>
+          <p>Run the guarded seed command to add collection points, then refresh.</p>
+          <button type="button" className="secondary" onClick={() => void refresh()}>
+            Refresh stock
+          </button>
         </div>
       ) : (
         <div className="card-list">
@@ -118,7 +121,9 @@ export function Coordinator({ session }: CoordinatorProps) {
             <article className="entity-card stack" key={point.pointId}>
               <h3>{point.name}</h3>
               {point.items.length === 0 ? (
-                <p className="muted">No stock has been recorded at this point.</p>
+                <p className="muted">
+                  No stock is recorded here. Ask the coordinator to add this stock item.
+                </p>
               ) : (
                 <div className="stack">
                   {point.items.map((stock) => {

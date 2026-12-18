@@ -20,7 +20,9 @@ export function RunDeliveryAction({ run, onResolved }: RunDeliveryActionProps) {
       setConfirming(false);
       await onResolved();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(
+        `Could not confirm delivery: ${reason instanceof Error ? reason.message : String(reason)} Check the run status and retry if needed.`,
+      );
     } finally {
       setBusy(false);
     }

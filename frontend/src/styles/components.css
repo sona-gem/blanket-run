@@ -447,6 +447,310 @@ button:disabled,
   background: color-mix(in srgb, var(--warm) calc(var(--coverage) * 1%), var(--cold));
 }
 
+.coverage-0 {
+  --coverage: 0;
+}
+.coverage-1 {
+  --coverage: 1;
+}
+.coverage-2 {
+  --coverage: 2;
+}
+.coverage-3 {
+  --coverage: 3;
+}
+.coverage-4 {
+  --coverage: 4;
+}
+.coverage-5 {
+  --coverage: 5;
+}
+.coverage-6 {
+  --coverage: 6;
+}
+.coverage-7 {
+  --coverage: 7;
+}
+.coverage-8 {
+  --coverage: 8;
+}
+.coverage-9 {
+  --coverage: 9;
+}
+.coverage-10 {
+  --coverage: 10;
+}
+.coverage-11 {
+  --coverage: 11;
+}
+.coverage-12 {
+  --coverage: 12;
+}
+.coverage-13 {
+  --coverage: 13;
+}
+.coverage-14 {
+  --coverage: 14;
+}
+.coverage-15 {
+  --coverage: 15;
+}
+.coverage-16 {
+  --coverage: 16;
+}
+.coverage-17 {
+  --coverage: 17;
+}
+.coverage-18 {
+  --coverage: 18;
+}
+.coverage-19 {
+  --coverage: 19;
+}
+.coverage-20 {
+  --coverage: 20;
+}
+.coverage-21 {
+  --coverage: 21;
+}
+.coverage-22 {
+  --coverage: 22;
+}
+.coverage-23 {
+  --coverage: 23;
+}
+.coverage-24 {
+  --coverage: 24;
+}
+.coverage-25 {
+  --coverage: 25;
+}
+.coverage-26 {
+  --coverage: 26;
+}
+.coverage-27 {
+  --coverage: 27;
+}
+.coverage-28 {
+  --coverage: 28;
+}
+.coverage-29 {
+  --coverage: 29;
+}
+.coverage-30 {
+  --coverage: 30;
+}
+.coverage-31 {
+  --coverage: 31;
+}
+.coverage-32 {
+  --coverage: 32;
+}
+.coverage-33 {
+  --coverage: 33;
+}
+.coverage-34 {
+  --coverage: 34;
+}
+.coverage-35 {
+  --coverage: 35;
+}
+.coverage-36 {
+  --coverage: 36;
+}
+.coverage-37 {
+  --coverage: 37;
+}
+.coverage-38 {
+  --coverage: 38;
+}
+.coverage-39 {
+  --coverage: 39;
+}
+.coverage-40 {
+  --coverage: 40;
+}
+.coverage-41 {
+  --coverage: 41;
+}
+.coverage-42 {
+  --coverage: 42;
+}
+.coverage-43 {
+  --coverage: 43;
+}
+.coverage-44 {
+  --coverage: 44;
+}
+.coverage-45 {
+  --coverage: 45;
+}
+.coverage-46 {
+  --coverage: 46;
+}
+.coverage-47 {
+  --coverage: 47;
+}
+.coverage-48 {
+  --coverage: 48;
+}
+.coverage-49 {
+  --coverage: 49;
+}
+.coverage-50 {
+  --coverage: 50;
+}
+.coverage-51 {
+  --coverage: 51;
+}
+.coverage-52 {
+  --coverage: 52;
+}
+.coverage-53 {
+  --coverage: 53;
+}
+.coverage-54 {
+  --coverage: 54;
+}
+.coverage-55 {
+  --coverage: 55;
+}
+.coverage-56 {
+  --coverage: 56;
+}
+.coverage-57 {
+  --coverage: 57;
+}
+.coverage-58 {
+  --coverage: 58;
+}
+.coverage-59 {
+  --coverage: 59;
+}
+.coverage-60 {
+  --coverage: 60;
+}
+.coverage-61 {
+  --coverage: 61;
+}
+.coverage-62 {
+  --coverage: 62;
+}
+.coverage-63 {
+  --coverage: 63;
+}
+.coverage-64 {
+  --coverage: 64;
+}
+.coverage-65 {
+  --coverage: 65;
+}
+.coverage-66 {
+  --coverage: 66;
+}
+.coverage-67 {
+  --coverage: 67;
+}
+.coverage-68 {
+  --coverage: 68;
+}
+.coverage-69 {
+  --coverage: 69;
+}
+.coverage-70 {
+  --coverage: 70;
+}
+.coverage-71 {
+  --coverage: 71;
+}
+.coverage-72 {
+  --coverage: 72;
+}
+.coverage-73 {
+  --coverage: 73;
+}
+.coverage-74 {
+  --coverage: 74;
+}
+.coverage-75 {
+  --coverage: 75;
+}
+.coverage-76 {
+  --coverage: 76;
+}
+.coverage-77 {
+  --coverage: 77;
+}
+.coverage-78 {
+  --coverage: 78;
+}
+.coverage-79 {
+  --coverage: 79;
+}
+.coverage-80 {
+  --coverage: 80;
+}
+.coverage-81 {
+  --coverage: 81;
+}
+.coverage-82 {
+  --coverage: 82;
+}
+.coverage-83 {
+  --coverage: 83;
+}
+.coverage-84 {
+  --coverage: 84;
+}
+.coverage-85 {
+  --coverage: 85;
+}
+.coverage-86 {
+  --coverage: 86;
+}
+.coverage-87 {
+  --coverage: 87;
+}
+.coverage-88 {
+  --coverage: 88;
+}
+.coverage-89 {
+  --coverage: 89;
+}
+.coverage-90 {
+  --coverage: 90;
+}
+.coverage-91 {
+  --coverage: 91;
+}
+.coverage-92 {
+  --coverage: 92;
+}
+.coverage-93 {
+  --coverage: 93;
+}
+.coverage-94 {
+  --coverage: 94;
+}
+.coverage-95 {
+  --coverage: 95;
+}
+.coverage-96 {
+  --coverage: 96;
+}
+.coverage-97 {
+  --coverage: 97;
+}
+.coverage-98 {
+  --coverage: 98;
+}
+.coverage-99 {
+  --coverage: 99;
+}
+.coverage-100 {
+  --coverage: 100;
+}
+
 .segment-bar {
   display: block;
   width: 100%;

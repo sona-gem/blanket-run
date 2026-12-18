@@ -2,7 +2,7 @@
 """Fire N parallel claims at the deployed API.
 Seed first: stock = --stock at --point, and a shelter whose need is at least stock.
 Example: python scripts/concurrency_test.py --url https://xxxx.lambda-url.REGION.on.aws \
-         --point P1 --item blanket --shelter S1 --qty 3 --n 8 --stock 10
+         --point P1 --item blankets --shelter S1 --qty 3 --n 8 --stock 10
 Keep --n within your Lambda concurrency quota. Then run the invariant checker."""
 import argparse, json, sys, urllib.error, urllib.request, uuid
 from collections import Counter

@@ -138,7 +138,11 @@ _KEY_FIELDS = {
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Seed Blanket Run DynamoDB tables.")
-    parser.add_argument("--reset", action="store_true", help="Clear all demo items before seeding.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reset", action="store_true", help="Clear all demo items before seeding.")
+    mode.add_argument(
+        "--check", action="store_true", help="Verify the demo fixture without writes."
+    )
     parser.add_argument(
         "--yes",
         action="store_true",
@@ -235,19 +239,27 @@ def _scan_items(table: Any) -> list[dict[str, Any]]:
         args["ExclusiveStartKey"] = last_key
 
 
-def _checks(resource: Any, tables: dict[str, str]) -> bool:
+def check_seed(resource: Any, tables: dict[str, str]) -> bool:
+    """Check stock and request keys and counters, and confirm there are no claims."""
     stock_rows = _scan_items(resource.Table(tables["stock"]))
     request_rows = _scan_items(resource.Table(tables["requests"]))
     claims_count = _count(resource.Table(tables["claims"]))
     expected_stock = {(row["pointId"], row["item"]): row["qty"] for row in _STOCK_SEED}
     actual_stock = {(row["pointId"], row["item"]): int(row["qty"]) for row in stock_rows}
     stock_ok = actual_stock == expected_stock
-    requests_ok = bool(request_rows) and all(
-        int(row["remaining"]) == int(row["needed"]) for row in request_rows
-    )
+    request_fields = ("needed", "fulfilled", "remaining", "version")
+    expected_requests = {
+        (row["shelterId"], row["item"]): tuple(row[field] for field in request_fields)
+        for row in _REQUEST_SEED
+    }
+    actual_requests = {
+        (row["shelterId"], row["item"]): tuple(row.get(field) for field in request_fields)
+        for row in request_rows
+    }
+    requests_ok = actual_requests == expected_requests
     claims_ok = claims_count == 0
     print(f"{'PASS' if stock_ok else 'FAIL'} stock matches seed")
-    print(f"{'PASS' if requests_ok else 'FAIL'} remaining equals needed")
+    print(f"{'PASS' if requests_ok else 'FAIL'} request keys and counters match seed")
     print(f"{'PASS' if claims_ok else 'FAIL'} no claims exist")
     return stock_ok and requests_ok and claims_ok
 
@@ -288,7 +300,7 @@ def run_seed(
 
     _insert_missing(stock_table, _STOCK_SEED, _KEY_FIELDS["stock"])
     _insert_missing(requests_table, _REQUEST_SEED, _KEY_FIELDS["requests"])
-    passed = _checks(resource, tables)
+    passed = check_seed(resource, tables)
 
     if reset:
         after = {name: _count(table) for name, table in active_tables.items()}
@@ -305,12 +317,12 @@ def main() -> None:
     if args.reset and (os.environ.get("ALLOW_RESET") != "1" or not args.yes):
         raise SystemExit("Reset requires ALLOW_RESET=1 and both --reset --yes")
     _, get_table_names = _helpers()
-    passed = run_seed(
-        _resource(),
-        get_table_names(),
-        reset=args.reset,
-        confirmed=args.yes,
-    )
+    resource = _resource()
+    tables = get_table_names()
+    if args.check:
+        passed = check_seed(resource, tables)
+    else:
+        passed = run_seed(resource, tables, reset=args.reset, confirmed=args.yes)
     if not passed:
         raise SystemExit(1)
 

@@ -110,11 +110,15 @@ def handle_get_overview(event: dict[str, Any], params: dict[str, str]) -> dict[s
             raise ApiError(INVALID_INPUT, "Unknown collection point in from parameter", 400)
         for collection in (points, shelters):
             for entry in collection:
-                entry["_distance"] = _distance_km(origin, entry)
-                entry["distanceKm"] = round(entry["_distance"], 1)
-            collection.sort(key=lambda entry: (entry["_distance"], entry["name"].casefold()))
-            for entry in collection:
-                del entry["_distance"]
+                entry["distanceKm"] = round(_distance_km(origin, entry), 1)
+            id_field = "pointId" if collection is points else "shelterId"
+            collection.sort(
+                key=lambda entry: (
+                    entry["distanceKm"],
+                    entry["name"].casefold(),
+                    entry[id_field],
+                )
+            )
     else:
         points.sort(key=lambda entry: entry["name"].casefold())
         shelters.sort(key=lambda entry: entry["name"].casefold())

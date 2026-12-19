@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { clearSession, getSession, setSession, type UserSession } from "./lib/session";
+import { DispatchScenery } from "./components/DispatchScenery";
 import { WinterScene } from "./components/WinterScene";
 import { Coordinator } from "./pages/Coordinator";
 import { MapView } from "./pages/MapView";
@@ -8,6 +9,7 @@ import { Shelter } from "./pages/Shelter";
 import { Volunteer } from "./pages/Volunteer";
 import type { Role, ScreenTab } from "./types";
 import "./styles/winter-experience.css";
+import "./styles/dispatch-scenery.css";
 
 const ROLES: Role[] = ["Coordinator", "Volunteer", "Shelter"];
 const TABS: ScreenTab[] = ["Overview", "Volunteer", "Shelter", "Coordinator", "Map"];
@@ -20,6 +22,7 @@ function defaultTabForRole(role: Role): ScreenTab {
 
 export function App() {
   const [session, setSessionState] = useState<UserSession | null>(() => getSession());
+  const [snowPaused, setSnowPaused] = useState(false);
   const [nameInput, setNameInput] = useState("");
   const [roleInput, setRoleInput] = useState<Role>("Volunteer");
   const [activeTab, setActiveTab] = useState<ScreenTab>(() =>
@@ -94,6 +97,7 @@ export function App() {
 
   return (
     <div className="dispatch-app">
+      <DispatchScenery paused={snowPaused} />
       <div className="container dispatch-shell">
         <header className="topbar winter-masthead">
           <div className="app-identity">
@@ -105,9 +109,18 @@ export function App() {
               </span>
             </div>
           </div>
-          <button type="button" className="secondary" onClick={handleSwitchUser}>
-            Switch role
-          </button>
+          <div className="dispatch-header-actions">
+            <button
+              type="button"
+              className="dispatch-snow-toggle"
+              onClick={() => setSnowPaused(!snowPaused)}
+            >
+              {snowPaused ? "Play snow" : "Pause snow"}
+            </button>
+            <button type="button" className="secondary" onClick={handleSwitchUser}>
+              Switch role
+            </button>
+          </div>
         </header>
 
         <nav className="tabs" aria-label="Primary">

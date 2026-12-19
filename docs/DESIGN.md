@@ -139,3 +139,16 @@ From `frontend/`, install with `npm ci` and run `npm run dev`. Supply
 `VITE_API_URL` for the API you want the operational screens to use. A
 browser without WebGL 2 shows the static landscape and can still use the form
 and the rest of the app.
+
+## Dispatch scenery
+
+Overview, Volunteer, Shelter, Coordinator, and Map share the blue forest backdrop.
+The foreground includes branched snowflakes and occasional snow releases from two
+pine branches. Pause snow freezes both effects. Reduced motion shows a still
+landscape, and small screens use fewer falling flakes. The backdrop is decorative
+and leaves the data panels opaque and interactive.
+
+The forest is original artwork generated with the built-in ImageGen tool and
+optimized as `frontend/src/winter/dispatch-forest.webp`.
+
+> Use case: stylized-concept. Asset: an original landscape backdrop for a winter donation dashboard, wide 16:9 horizontal, full bleed. A moonlit winter valley, the same deep indigo blue, iced cyan and soft blue-gray palette as the attached snowy design reference. Naturalistic mature spruce and fir trees with heavy white snow resting on individual realistic tiered needle branches, several prominent foreground trees along the extreme left and right edges, extending from roughly a quarter of the way down the frame to the bottom. Place a tall defined tree at x=16% and one at x=84% suitable for animated snow falling off their branches. Low, softly sculpted snow hills roll through the bottom half, fine mist makes distant snowy slopes visible. Quiet largely open center, navy sky in the upper third. Soft photographic textures and credible silhouettes, suggestive of a carefully lit winter editorial photograph, with a subtle blue-hour grade. No train, snowfall, text, humans, signage, logos, interface, panels, or watermark. Keep the loaded branches and snow drifts crisp at the outer edges.

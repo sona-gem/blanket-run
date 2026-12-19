@@ -212,11 +212,6 @@
   border-left: 0.55rem solid currentColor;
 }
 
-.dispatch-app {
-  min-height: 100svh;
-  background: linear-gradient(180deg, #123b5d 0, #286284 14rem, var(--canvas) 24rem);
-}
-
 .dispatch-shell > .winter-masthead {
   background: linear-gradient(135deg, #183f61, #265e85);
   border-color: #8ec3df;

@@ -1,0 +1,167 @@
+.dispatch-app {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  background: #153a5c;
+}
+
+.dispatch-scenery {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 13% 118%, #b1d4eb 0 42%, transparent 42.3%),
+    radial-gradient(ellipse at 91% 109%, #82b2d1 0 36%, transparent 36.3%),
+    linear-gradient(180deg, #123b5d, #286284 54%, #72a2c0);
+}
+
+.dispatch-landscape {
+  --landscape-aspect: 16 / 9;
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  width: max(100%, calc(100svh * 16 / 9));
+  aspect-ratio: var(--landscape-aspect);
+  transform: translateX(-50%);
+  background-image: url("../winter/dispatch-forest.webp");
+  background-position: center;
+  background-size: cover;
+}
+
+.dispatch-landscape::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(180deg, #1239554d, transparent 33%, #133c5733);
+}
+
+.dispatch-snowfall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.dispatch-flake {
+  position: absolute;
+  inset-inline-start: var(--flake-x);
+  inset-block-start: var(--flake-static-y);
+  inline-size: var(--flake-size);
+  block-size: var(--flake-size);
+  border-radius: 50%;
+  background-color: #d7f2ff;
+  opacity: calc(var(--flake-opacity) * 0.8);
+  filter: drop-shadow(0 0 5px #def5ff55);
+}
+
+.flake-crystal {
+  border-radius: 0;
+  mask: url("../winter/snow-crystal.svg") center / contain no-repeat;
+}
+
+.branch-release {
+  z-index: 1;
+  position: absolute;
+  inline-size: 2px;
+  block-size: 2px;
+}
+
+.branch-release-west {
+  inset-inline-start: 15%;
+  inset-block-start: 49%;
+}
+
+.branch-release-east {
+  inset-inline-start: 84%;
+  inset-block-start: 43%;
+}
+
+.branch-snow {
+  position: absolute;
+  inline-size: var(--powder-size);
+  block-size: var(--powder-size);
+  border-radius: 50%;
+  background: radial-gradient(circle, #f3faff 0%, #dbeefd 54%, transparent 76%);
+  opacity: 0;
+}
+
+.dispatch-shell .dispatch-header-actions {
+  gap: 0.5rem;
+}
+
+.dispatch-shell .dispatch-snow-toggle {
+  border-color: #98c9e098;
+  background: #123552;
+  color: #ecf8ff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dispatch-flake {
+    inset-block-start: -2rem;
+    animation: dispatch-drift var(--flake-duration) var(--flake-delay) linear infinite;
+  }
+
+  .branch-snow {
+    animation: branch-release var(--release-cycle)
+      calc(var(--release-start) + var(--powder-stagger)) cubic-bezier(0.18, 0.48, 0.65, 1) infinite;
+  }
+
+  .dispatch-scenery[data-paused="true"] :is(.dispatch-flake, .branch-snow) {
+    animation-play-state: paused;
+  }
+
+  @keyframes dispatch-drift {
+    from {
+      transform: translate3d(0, -1rem, 0) rotate(0deg);
+    }
+    35% {
+      transform: translate3d(calc(var(--flake-drift) * -0.25), 35svh, 0)
+        rotate(calc(var(--flake-spin) * 0.35));
+    }
+    68% {
+      transform: translate3d(calc(var(--flake-drift) * 0.62), 70svh, 0)
+        rotate(calc(var(--flake-spin) * 0.68));
+    }
+    to {
+      transform: translate3d(var(--flake-drift), calc(100svh + 3.5rem), 0) rotate(var(--flake-spin));
+    }
+  }
+
+  @keyframes branch-release {
+    0% {
+      transform: translate3d(var(--powder-x), 0, 0) scale(0.63);
+      opacity: 0;
+    }
+    3% {
+      opacity: 0.88;
+    }
+    10%,
+    100% {
+      transform: translate3d(calc(var(--powder-x) + var(--powder-drift)), var(--powder-fall), 0)
+        scale(1.42);
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dispatch-shell .dispatch-snow-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .dispatch-landscape {
+    inset-inline-start: 15%;
+    transform: translateX(-20%);
+  }
+
+  .dispatch-flake:nth-child(n + 17) {
+    display: none;
+  }
+
+  .dispatch-shell > .winter-masthead {
+    margin-bottom: 1.8rem;
+  }
+}

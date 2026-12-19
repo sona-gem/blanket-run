@@ -1,0 +1,79 @@
+1
+00:00:03,000 --> 00:00:09,000
+Winter donation drives need to know what is
+available and what nearby shelters still need.
+
+2
+00:00:11,000 --> 00:00:17,000
+Blanket Run puts stock, shelter requests,
+and volunteer pickups in one place.
+
+3
+00:00:22,000 --> 00:00:28,000
+The coordinator opens the overview to see what
+each collection point has ready to go.
+
+4
+00:00:33,000 --> 00:00:40,000
+Kottayam has ten blankets and six jackets.
+The shelters have requested sixty-two blankets.
+
+5
+00:00:44,000 --> 00:00:52,000
+St Mary's Night Shelter still needs thirty.
+The coverage bar shows what is already on the way.
+
+6
+00:01:02,000 --> 00:01:10,000
+On the map, choose Kottayam Collection Point.
+The nearest shelter appears first.
+
+7
+00:01:12,000 --> 00:01:19,000
+Select a shelter marker to see what it still needs.
+These are straight-line distance estimates.
+
+8
+00:01:22,000 --> 00:01:30,000
+Both volunteers see the same ten blankets and
+try to claim them for St Mary's.
+
+9
+00:01:34,000 --> 00:01:42,000
+One gets a confirmed pickup. The other gets
+a stock alert and another pickup to review.
+
+10
+00:01:46,000 --> 00:01:55,000
+The suggested pickup fills in another collection
+point. The volunteer reviews it before claiming.
+
+11
+00:01:59,000 --> 00:02:08,000
+The parallel test checks that each unit is
+reserved once and the stock totals still balance.
+
+12
+00:02:11,000 --> 00:02:17,500
+While the volunteer is en route, St Mary's
+raises its request from thirty to fifty blankets.
+
+13
+00:02:18,500 --> 00:02:26,500
+The change appears in My runs. The volunteer
+can keep the ten blankets or adjust the pickup.
+
+14
+00:02:31,000 --> 00:02:38,000
+Amplify hosts the frontend.
+Lambda handles the app's requests.
+
+15
+00:02:39,000 --> 00:02:48,000
+A DynamoDB transaction reserves stock and shelter
+need together. SNS can send updates by email.
+
+16
+00:02:50,000 --> 00:02:58,000
+Coordinators can see where donations are
+and volunteers can see where to take them.

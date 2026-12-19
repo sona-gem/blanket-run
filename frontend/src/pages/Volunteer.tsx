@@ -36,7 +36,7 @@ function VolunteerRunCard({
 }: {
   run: VolunteerRun;
   pointName: string;
-  onResolved: () => Promise<void>;
+  onResolved: (confirmation?: string) => Promise<void>;
 }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -49,7 +49,7 @@ function VolunteerRunCard({
     try {
       await cancelClaim(claim.claimId);
       setConfirmCancel(false);
-      await onResolved();
+      await onResolved(`Pickup cancelled. Reserved stock was released at ${pointName}.`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to cancel this pickup.");
     } finally {
@@ -95,7 +95,10 @@ function VolunteerRunCard({
             </div>
           ) : (
             <div className="button-row">
-              <RunDeliveryAction run={run} onResolved={onResolved} />
+              <RunDeliveryAction
+                run={run}
+                onResolved={() => onResolved(`Delivery confirmed for ${request.shelterName}.`)}
+              />
               <button
                 type="button"
                 className="secondary"
@@ -123,6 +126,7 @@ export function Volunteer({ session }: { session: UserSession }) {
   const [qty, setQty] = useState("1");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
+  const [runConfirmation, setRunConfirmation] = useState("");
   const [failure, setFailure] = useState("");
   const [option, setOption] = useState<NextOption>();
   const attempt = useRef<{ key: string; claimId: string }>();
@@ -149,12 +153,19 @@ export function Volunteer({ session }: { session: UserSession }) {
     await Promise.all([overview.refresh(), runs.refresh()]);
   }
 
+  async function resolveRun(confirmation = "") {
+    setMessage("");
+    setRunConfirmation(confirmation);
+    await refresh();
+  }
+
   async function claim(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending || !point || !stock || !shelter) return;
     setFailure("");
     setMessage("");
     setOption(undefined);
+    setRunConfirmation("");
     const amount = Number(qty);
     if (!Number.isSafeInteger(amount) || amount < 1) {
       setFailure("Enter a positive whole quantity.");
@@ -334,7 +345,12 @@ export function Volunteer({ session }: { session: UserSession }) {
         )}
       </section>
       <section className="stack" aria-label="My runs">
-        <h3>My runs</h3>
+        <div>
+          <h3>My runs</h3>
+          <div role="status">
+            {runConfirmation && <p className="banner banner-info">{runConfirmation}</p>}
+          </div>
+        </div>
         {runs.loading && <p role="status">Loading your runs…</p>}
         {runs.error && (
           <div className="banner banner-error" role="alert">
@@ -345,7 +361,11 @@ export function Volunteer({ session }: { session: UserSession }) {
           </div>
         )}
         {!runs.loading && !runs.error && runs.data.length === 0 && (
-          <p className="muted">You haven’t claimed a pickup yet.</p>
+          <div className="empty-state">
+            <p>
+              <strong>No active pickups.</strong> Claim an available pickup to start a run.
+            </p>
+          </div>
         )}
         {runs.data.map((run) => (
           <VolunteerRunCard
@@ -354,7 +374,7 @@ export function Volunteer({ session }: { session: UserSession }) {
             pointName={
               points.find((row) => row.pointId === run.claim.pointId)?.name ?? run.claim.pointId
             }
-            onResolved={refresh}
+            onResolved={resolveRun}
           />
         ))}
       </section>

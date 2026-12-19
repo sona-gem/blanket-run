@@ -47,7 +47,7 @@ still needed**.
 6. Show the nearest-to selector without changing its initial value.
 7. Show the 0-of-62 blankets delivery summary.
 8. Show S1's 30 blankets still needed and the segmented bar.
-9. Show the recent claims empty state.
+9. Pause long enough for the 0-of-62 summary and S1's 30 still needed to be read.
 10. Open **Map** and choose **Kottayam Collection Point** in **Distance from**.
     Show the three collection points and three shelters, and open a shelter
     marker to show its unmet quantities. Keep the nearest-first list on screen
@@ -65,14 +65,19 @@ still needed**.
 After Person C's overview and map, open two separate Volunteer sessions. In
 each, select P1, blankets, S1, and 10 units before either session submits.
 
-1. Keep both sessions visible. In the first, click **Claim pickup** and show
-   the confirmed run.
-2. In the second, submit the same pickup before its background refresh. Show
-   the 409 message and the suggested pickup from another collection point.
-3. Click **Use suggested pickup** to show the fields change. Leave the suggested
-   pickup unclaimed so the winning run can carry into the mid-route scene.
-4. For the genuinely parallel case, include the output of the hosted concurrency
-   test and read-only invariant check from a separate clean test run.
+1. Keep both sessions visible and check that both **Claim pickup** buttons
+   are enabled. Have two operators click together on a countdown. Either
+   volunteer can win. Follow the successful volunteer into the next scene.
+2. Keep the winning run and the losing stock alert with its suggestion on
+   screen. If polling greys out a button before the click, use a fresh fixture
+   and repeat before recording the result.
+3. Click **Use suggested pickup** on the losing screen to show the fields
+   change. Leave that pickup unclaimed so the winning run can carry into the
+   mid-route scene.
+4. Capture the parallel test output and the passing invariant check from a
+   separate clean test run. The eight-request test against ten blankets at
+   three per claim should show three successful claims and five
+   `STOCK_TOO_LOW` responses when there is no throttling.
 
 > “Both volunteers had seen the same ten blankets. DynamoDB reserved those
 > blankets and the shelter's request in one transaction. The second volunteer
@@ -160,6 +165,23 @@ blankets needed **82**, delivered **0**, claimed/open **10**, and still needed
 - If the API is unreachable, verify `API_URL`, deployment health, and browser
   network connectivity before resetting or recording again.
 
+
+## Framing and captions
+
+Use the canonical local fixture for rehearsal. Record the final takes once the
+hosted fixture and API are verified.
+
+| Time | Owner | Hold on screen |
+| --- | --- | --- |
+| 0:20–0:42 | C | Overview with the **0 of 62** summary and **Kottayam Collection Point**. Hold on the **10 blankets** row. |
+| 0:42–0:59 | C | Scroll to **St Mary's Night Shelter** and hold on **30 still needed** and the labeled coverage bar. |
+| 0:59–1:20 | C | On **Map**, set **Distance from** to Kottayam. Keep the markers and nearest-first shelter list visible. |
+| 1:20–2:10 | A | Both claim forms and results. Hold the rejected claim and suggested pickup before switching to the parallel-test output. |
+| 2:10–2:30 | B | Show S1 changing from **30 to 50**, then keep the banner and the unchanged **10-blanket** pickup visible. |
+
+[Draft subtitles](DEMO_CAPTIONS.srt) follow the planned run of show. Import them
+after assembling the edit, retime to the recorded voiceover, and verify the
+shelter names and numbers against the take.
 
 ## Final video edit
 

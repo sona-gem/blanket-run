@@ -2,6 +2,8 @@
 
 Turn donated blankets and jackets into verified shelter deliveries without double-claiming stock.
 
+[Open the live demo](https://blanket-run-rqbe8f.amplify.app/)
+
 ## The Problem & Who It Is For
 
 During cold-weather drives, volunteer groups collect donated winter gear at drop-off points and coordinate deliveries to local shelters. Spreadsheets and group chats break down fast:

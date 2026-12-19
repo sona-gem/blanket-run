@@ -117,3 +117,25 @@ below 4.5:1.
 | Delivered `#15803D` | Surface `#FFFFFF`                        |  5.02:1 |
 | White `#FFFFFF`     | Ink `#111827`                            | 17.74:1 |
 | White `#FFFFFF`     | Urgent `#B91C1C`                         |  6.47:1 |
+
+## Winter landscape branch
+
+The landing screen places the role form beside an original 3D rail loop with
+a blue night sky, six-armed snowflakes, mountains, and teal aurora. The
+attached design reference informed the palette, frost, and branched snowflake
+shape. Three.js builds the terrain, tracks, train, and atmospheric effects
+from geometry and shaders. The static SVG fallback is project artwork. No
+stock or dashboard reference images are bundled.
+
+The renderer loads after the form, uses a single snow particle draw call, caps
+pixel ratio at 1.35 on desktop and 1 on compact devices, and reduces particle
+and scenery counts on compact devices. The pause control stops the scene,
+and reduced-motion users get a still composition. Rendering pauses when
+the scene is offscreen or the tab is hidden. Mouse movement only affects the
+camera on a fine-pointer device. The app uses the previous 680px dashboard
+column and retains labeled coverage and pickup statuses.
+
+From `frontend/`, install with `npm ci` and run `npm run dev`. Supply
+`VITE_API_URL` for the API you want the operational screens to use. A
+browser without WebGL 2 shows the static landscape and can still use the form
+and the rest of the app.

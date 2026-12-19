@@ -117,3 +117,38 @@ below 4.5:1.
 | Delivered `#15803D` | Surface `#FFFFFF`                        |  5.02:1 |
 | White `#FFFFFF`     | Ink `#111827`                            | 17.74:1 |
 | White `#FFFFFF`     | Urgent `#B91C1C`                         |  6.47:1 |
+
+## Winter landscape branch
+
+The landing screen places the role form beside an original 3D rail loop with
+a blue night sky, six-armed snowflakes, mountains, and teal aurora. The
+attached design reference informed the palette, frost, and branched snowflake
+shape. Three.js builds the terrain, tracks, train, and atmospheric effects
+from geometry and shaders. The static SVG fallback is project artwork. No
+stock or dashboard reference images are bundled.
+
+The renderer loads after the form, uses a single snow particle draw call, caps
+pixel ratio at 1.35 on desktop and 1 on compact devices, and reduces particle
+and scenery counts on compact devices. The pause control stops the scene,
+and reduced-motion users get a still composition. Rendering pauses when
+the scene is offscreen or the tab is hidden. Mouse movement only affects the
+camera on a fine-pointer device. The app uses the previous 680px dashboard
+column and retains labeled coverage and pickup statuses.
+
+From `frontend/`, install with `npm ci` and run `npm run dev`. Supply
+`VITE_API_URL` for the API you want the operational screens to use. A
+browser without WebGL 2 shows the static landscape and can still use the form
+and the rest of the app.
+
+## Dispatch scenery
+
+Overview, Volunteer, Shelter, Coordinator, and Map share the blue forest backdrop.
+The foreground includes branched snowflakes and occasional snow releases from two
+pine branches. Pause snow freezes both effects. Reduced motion shows a still
+landscape, and small screens use fewer falling flakes. The backdrop is decorative
+and leaves the data panels opaque and interactive.
+
+The forest is original artwork generated with the built-in ImageGen tool and
+optimized as `frontend/src/winter/dispatch-forest.webp`.
+
+> Use case: stylized-concept. Asset: an original landscape backdrop for a winter donation dashboard, wide 16:9 horizontal, full bleed. A moonlit winter valley, the same deep indigo blue, iced cyan and soft blue-gray palette as the attached snowy design reference. Naturalistic mature spruce and fir trees with heavy white snow resting on individual realistic tiered needle branches, several prominent foreground trees along the extreme left and right edges, extending from roughly a quarter of the way down the frame to the bottom. Place a tall defined tree at x=16% and one at x=84% suitable for animated snow falling off their branches. Low, softly sculpted snow hills roll through the bottom half, fine mist makes distant snowy slopes visible. Quiet largely open center, navy sky in the upper third. Soft photographic textures and credible silhouettes, suggestive of a carefully lit winter editorial photograph, with a subtle blue-hour grade. No train, snowfall, text, humans, signage, logos, interface, panels, or watermark. Keep the loaded branches and snow drifts crisp at the outer edges.

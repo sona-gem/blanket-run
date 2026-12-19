@@ -265,33 +265,6 @@ textarea {
   background-color: var(--surface);
 }
 
-.welcome {
-  display: grid;
-  gap: 1rem;
-  padding-block-start: clamp(1rem, 9vh, 5rem);
-}
-
-.welcome-masthead {
-  display: grid;
-  justify-items: start;
-  gap: 0.75rem;
-  padding: clamp(1.25rem, 6vw, 2.5rem);
-}
-
-.welcome-masthead h1 {
-  font-size: clamp(2.4rem, 7vw, 3.6rem);
-  letter-spacing: -0.04em;
-}
-
-.welcome-masthead p {
-  color: var(--muted);
-}
-
-.picker-form.welcome-form {
-  width: 100%;
-  margin-top: 0;
-}
-
 .badge {
   display: inline-flex;
   align-items: center;
